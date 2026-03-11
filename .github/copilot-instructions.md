@@ -18,7 +18,15 @@ Two modules:
 | Language | Java 25 |
 | Framework | Spring Boot 4.0.3 |
 | Build | Maven (`./mvnw`) |
+| Persistence | Spring Data JPA + Flyway + PostgreSQL |
 | BDD tests | Cucumber 7.15.0 + JUnit Platform |
+
+### Persistence defaults
+
+- Use **Spring Data JPA with Flyway and PostgreSQL from the beginning** for backend persistence.
+- Use **H2 for automated tests**, configured so Flyway migrations run there as well.
+- Prefer proper entities, repositories, and schema migrations over temporary in-memory persistence when implementing backend features.
+- Keep the production and test persistence model aligned; avoid test-only domain shortcuts that diverge from the real schema.
 
 ### Key packages
 ```
@@ -91,6 +99,13 @@ ResponseEntity<AccountDto> response =
     restTemplate.getForEntity("/api/accounts/{id}", AccountDto.class, accountId);
 ```
 
+### Step definition style
+
+- Model Java step definitions after the checked-in Kotlin example in `.github/stepdefexamples.kt`.
+- Use Cucumber `DataTable`/`asMaps()`-style table-driven setup and assertions for readable scenarios.
+- In step definitions, prefer seeding and verification through repositories where appropriate, while still exercising the application through HTTP requests with `TestRestTemplate`.
+- Keep step definitions small, intention-revealing, and focused on scenario language; move business logic into services and helper methods instead of embedding it in step code.
+
 ---
 
 ## Frontend
@@ -122,3 +137,7 @@ Path alias `@/*` maps to `src/*`.
 - Add scenarios to `.feature` files, implement step definitions in the `cucumber` package, then make them pass.
 - Store monetary amounts as **long integers** (cents), never floating-point.
 - Seed data for manual/integration testing: Alice, Bob, Charlie, Dave each have a pre-seeded account.
+- Apply **Clean Code** principles: use descriptive names, small focused classes/methods, explicit responsibilities, and avoid duplicating logic across controllers, services, repositories, and step definitions.
+- Prefer clean architecture boundaries: controllers handle transport, services own business rules, repositories handle persistence, and tests express behavior rather than implementation details.
+- Document developer-facing changes in `CHANGELOG.md` and update it whenever implementation changes are made.
+- Keep `CHANGELOG.md` brief and high-signal: use step-based entries that give developers a rough overview of what changed.
