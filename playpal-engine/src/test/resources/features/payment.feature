@@ -9,7 +9,7 @@ Feature: Payments
       | Name  | Account Balance |
       | Alice | 5000            |
       | Bob   | 0               |
-    And Alice transfers 1000 to Bob
+    When Alice transfers 1000 to Bob
     Then The account balances are:
       | Name  | Account Balance |
       | Alice | 4000            |
